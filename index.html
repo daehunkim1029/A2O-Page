@@ -198,9 +198,9 @@
     </figure>
 
     <h3 id="walkthrough">Step-by-step walkthrough</h3>
-    <p class="sub">From the problem to the final labels in 71 seconds. Jump to any stage.</p>
+    <p class="sub">From the problem to the final labels in 71 seconds. It plays on its own; jump to any stage.</p>
     <div class="video video--blend panel">
-      <video id="v-walk" controls muted playsinline preload="none" poster="static/images/poster_walkthrough.jpg" aria-label="Animated walkthrough of the A2O pipeline.">
+      <video id="v-walk" data-auto controls muted loop playsinline preload="metadata" poster="static/images/poster_walkthrough.jpg" aria-label="Animated walkthrough of the A2O pipeline.">
         <source src="static/videos/walkthrough.mp4" type="video/mp4">
       </video>
     </div>
@@ -217,18 +217,18 @@
     <p class="sub">Simple registration fits the visible points, not the object.</p>
     <div class="split">
       <div class="video video--blend panel">
-        <video id="v-align" controls muted playsinline preload="none" poster="static/images/poster_alignment.jpg" aria-label="Animation comparing bounding-box alignment, ICP and SA³ on the same partial points.">
+        <video id="v-align" data-auto controls muted loop playsinline preload="metadata" poster="static/images/poster_alignment.jpg" aria-label="Animation comparing bounding-box alignment, ICP and SA³ on the same partial points.">
           <source src="static/videos/alignment.mp4" type="video/mp4">
         </video>
       </div>
       <div>
-        <table class="tbl">
+        <table class="tbl tbl--bars" data-reveal>
           <caption class="note" style="caption-side:bottom;text-align:left;padding-top:10px">Label quality on Occ3D-nuScenes. Scale calibration, ALGO and SOS are the same in every row; only the coarse alignment differs. The animation is an illustration on a synthetic scene.</caption>
           <thead><tr><th scope="col">Coarse alignment</th><th scope="col">RayIoU</th><th scope="col">mIoU</th></tr></thead>
           <tbody>
-            <tr><th scope="row">Bounding-box alignment</th><td>16.99</td><td>20.89</td></tr>
-            <tr><th scope="row">ICP</th><td>19.17</td><td>21.26</td></tr>
-            <tr class="ours"><th scope="row">SA³ (ours)</th><td>24.12</td><td>26.56</td></tr>
+            <tr><th scope="row">Bounding-box alignment</th><td><span data-count="16.99">16.99</span><i style="--v:16.99"></i></td><td><span data-count="20.89">20.89</span><i style="--v:20.89"></i></td></tr>
+            <tr><th scope="row">ICP</th><td><span data-count="19.17">19.17</span><i style="--v:19.17"></i></td><td><span data-count="21.26">21.26</span><i style="--v:21.26"></i></td></tr>
+            <tr class="ours"><th scope="row">SA³ (ours)</th><td><span data-count="24.12">24.12</span><i style="--v:24.12"></i></td><td><span data-count="26.56">26.56</span><i style="--v:26.56"></i></td></tr>
           </tbody>
         </table>
         <p style="margin:18px 0 0;font-size:0.95rem">Box alignment puts the unseen half in front of the surface, and ICP matches the wrong side. SA³ anchors behind the observed surface first, so the matches land on the right side.</p>
@@ -246,29 +246,29 @@
     </div>
 
     <div class="cards cards--3">
-      <div class="card panel">
+      <div class="card panel" data-reveal>
         <h4>Label quality</h4>
         <p class="cap">Generated labels against Occ3D ground truth</p>
-        <p class="delta"><b>+5.64</b>vs. AutoOcc-V</p>
+        <p class="delta"><b data-count="5.64" data-prefix="+">+5.64</b>vs. AutoOcc-V</p>
         <div class="chart" data-chart="labelQuality"></div>
       </div>
-      <div class="card panel">
+      <div class="card panel" data-reveal>
         <h4>Downstream model</h4>
         <p class="cap">Occupancy prediction trained on each method's labels</p>
-        <p class="delta"><b>+3.74</b>vs. ShelfOcc labels</p>
+        <p class="delta"><b data-count="3.74" data-prefix="+">+3.74</b>vs. ShelfOcc labels</p>
         <div class="chart" data-chart="downstream"></div>
       </div>
-      <div class="card panel">
+      <div class="card panel" data-reveal>
         <div class="hidden-stat">
           <h4>Hidden regions</h4>
           <p class="cap">Voxels the cameras did not see in the current frame</p>
-          <p class="big">+6.07</p>
+          <p class="big" data-count="6.07" data-prefix="+">+6.07</p>
           <p>mIoU over 8 dynamic classes</p>
           <ul class="hbars">
-            <li>Partial points only<div class="row"><div class="hb" style="--w:45%"></div><span>12.72</span></div></li>
-            <li class="ours">A2O assets<div class="row"><div class="hb" style="--w:66.5%"></div><span>18.79</span></div></li>
+            <li>Partial points only<div class="row"><div class="hb" style="--w:45%"></div><span data-count="12.72">12.72</span></div></li>
+            <li class="ours">A2O assets<div class="row"><div class="hb" style="--w:66.5%"></div><span data-count="18.79">18.79</span></div></li>
           </ul>
-          <p class="foot">Car IoU<b>24.65 to 39.64</b></p>
+          <p class="foot">Car IoU<b>24.65 to <span data-count="39.64" data-from="24.65">39.64</span></b></p>
         </div>
       </div>
     </div>
@@ -277,13 +277,13 @@
     <h3>Where the gains come from</h3>
     <p class="sub">Per-class IoU of the generated labels, A2O against AutoOcc-V.</p>
     <div class="cards cards--2">
-      <div class="card panel">
+      <div class="card panel" data-reveal>
         <h4>Vehicles</h4>
         <p class="cap">Complete assets replace sparse, partial points</p>
         <ul class="legend"><li><i></i>AutoOcc-V</li><li class="ours"><i></i>A2O</li></ul>
         <div class="chart" data-chart="vehicles" style="margin-top:28px"></div>
       </div>
-      <div class="card panel">
+      <div class="card panel" data-reveal>
         <h4>Ground surfaces</h4>
         <p class="cap">SOS keeps the ground as a thin surface</p>
         <ul class="legend"><li><i></i>AutoOcc-V</li><li class="ours"><i></i>A2O</li></ul>
@@ -315,7 +315,7 @@
     </div>
 
     <div class="video panel">
-      <video id="v-fly" controls muted loop playsinline preload="none" poster="static/images/poster_flythrough.jpg" aria-label="Synchronized fly-through of four Occ3D-nuScenes scenes, comparing ground truth, GaussianFlowOcc and A2O.">
+      <video id="v-fly" data-auto controls muted loop playsinline preload="metadata" poster="static/images/poster_flythrough.jpg" aria-label="Synchronized fly-through of four Occ3D-nuScenes scenes, comparing ground truth, GaussianFlowOcc and A2O.">
         <source src="static/videos/flythrough.mp4" type="video/mp4">
       </video>
     </div>
