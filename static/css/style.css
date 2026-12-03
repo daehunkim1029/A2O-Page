@@ -276,6 +276,27 @@ figcaption { margin-top: 10px; }
 .tbl tr.ours th, .tbl tr.ours td { color: var(--head); font-weight: 700; }
 .tbl tr.ours th { box-shadow: inset 3px 0 0 var(--cyan); }
 .tbl td.best { color: var(--head); font-weight: 700; }
+.tbl--bars td { width: 27%; text-align: left; }
+.tbl--bars thead th:not(:first-child) { text-align: left; }
+.tbl--bars td i { display: block; height: 5px; margin-top: 6px; width: 0; max-width: 100%; border-radius: 0 3px 3px 0; background: var(--bar); transition: width 900ms cubic-bezier(0.2, 0.8, 0.2, 1); }
+.tbl--bars tr:nth-child(2) td i { transition-delay: 120ms; }
+.tbl--bars tr:nth-child(3) td i { transition-delay: 240ms; }
+.tbl--bars.in td i { width: calc(var(--v) / 30 * 100%); }
+.tbl--bars tr.ours td i { background: var(--cyan); }
+.tbl--bars.in tr.ours td i { box-shadow: 0 0 14px rgba(25, 233, 243, 0.35); }
+
+/* Counting numbers stay hidden until their block is seen, so the final value never flashes first. */
+.js [data-reveal] [data-count] { opacity: 0; transition: opacity 300ms ease; }
+.js [data-reveal].in [data-count] { opacity: 1; }
+
+/* Full tables: rows arrive one by one when the block opens; hovering marks the row and the column. */
+.tbl--dense td, .tbl--dense th { transition: background-color 120ms; }
+.tbl--dense tbody tr:hover > * { background: rgba(255, 255, 255, 0.045); }
+.tbl--dense .hl-col { background: rgba(25, 233, 243, 0.08); }
+.tbl--dense tbody tr:hover > .hl-col { background: rgba(25, 233, 243, 0.2); }
+details.more[open] .tbl--dense tbody tr { animation: rowin 420ms ease both; animation-delay: calc(var(--r, 0) * 45ms); }
+@keyframes rowin { from { opacity: 0; transform: translateY(8px); } to { opacity: 1; transform: none; } }
+
 .tbl-scroll { overflow-x: auto; }
 .tbl--dense { font-size: 0.8rem; }
 .tbl--dense th, .tbl--dense td { padding: 6px 8px; }
@@ -315,22 +336,29 @@ details.more h4 { margin: 20px 0 8px; color: var(--head); font-size: 0.98rem; }
 .chart-grid em { position: absolute; right: 100%; margin-right: 8px; transform: translateY(-50%); color: var(--muted); font-style: normal; font-size: 0.74rem; font-variant-numeric: tabular-nums; }
 .chart-bars { position: absolute; inset: 0; display: flex; align-items: flex-end; justify-content: space-around; gap: 6px; padding: 0 4px; }
 .chart-col { flex: 1 1 0; min-width: 0; height: 100%; display: flex; align-items: flex-end; justify-content: center; gap: 2px; }
+/* Bars rise from the baseline, one after another, when their card scrolls into view. */
 .bar {
-  position: relative; flex: 0 1 34px; min-width: 10px; height: var(--h);
+  position: relative; flex: 0 1 34px; min-width: 10px; height: 0;
   background: var(--bar); border-radius: 4px 4px 0 0; outline-offset: 2px;
+  transition: height 900ms cubic-bezier(0.2, 0.8, 0.2, 1) calc(var(--i, 0) * 90ms), box-shadow 600ms ease 900ms;
 }
+.in .bar { height: var(--h); }
 .bar--ours { background: var(--cyan); }
+.in .bar--ours { box-shadow: 0 0 22px rgba(25, 233, 243, 0.32); }
 .bar::after {
   content: attr(data-v);
   position: absolute; left: 50%; bottom: 100%; transform: translateX(-50%);
   margin-bottom: 4px; color: var(--text); font-size: 0.78rem; font-weight: 500; white-space: nowrap; font-variant-numeric: tabular-nums;
+  opacity: 0; transition: opacity 400ms ease calc(var(--i, 0) * 90ms + 450ms);
 }
+.in .bar::after { opacity: 1; }
 .bar--ours::after { color: var(--head); font-weight: 700; }
 .bar:hover, .bar:focus-visible { filter: brightness(1.18); }
 .chart-x { display: flex; justify-content: space-around; gap: 6px; margin: 8px 0 0 30px; padding: 0 4px; }
 .chart-x span { flex: 1 1 0; min-width: 0; text-align: center; color: var(--muted); font-size: 0.76rem; line-height: 1.3; overflow-wrap: anywhere; }
 .chart-x span.ours { color: var(--head); font-weight: 700; }
-.chart-x span b { display: block; margin-top: 2px; color: var(--cyan); font-weight: 700; font-variant-numeric: tabular-nums; }
+.chart-x span b { display: block; margin-top: 2px; color: var(--cyan); font-weight: 700; font-variant-numeric: tabular-nums; opacity: 0; transform: translateY(4px); transition: opacity 400ms ease 1100ms, transform 400ms ease 1100ms; }
+.in .chart-x span b { opacity: 1; transform: none; }
 
 .tip {
   position: fixed; z-index: 60; pointer-events: none; opacity: 0;
@@ -348,8 +376,11 @@ details.more h4 { margin: 20px 0 8px; color: var(--head); font-size: 0.98rem; }
 .hbars li { margin-top: 12px; font-size: 0.84rem; color: var(--muted); }
 .hbars li.ours { color: var(--head); font-weight: 700; }
 .hbars .row { display: flex; align-items: center; gap: 8px; margin-top: 4px; }
-.hbars .hb { height: 12px; width: var(--w); background: var(--bar); border-radius: 0 4px 4px 0; }
-.hbars li.ours .hb { background: var(--cyan); }
+.hbars .hb { height: 12px; width: var(--w); background: var(--bar); border-radius: 0 4px 4px 0; transition: width 900ms cubic-bezier(0.2, 0.8, 0.2, 1) 150ms, box-shadow 600ms ease 1000ms; }
+.js .hbars .hb { width: 0; }
+.js .in .hbars .hb { width: var(--w); }
+.hbars li.ours .hb { background: var(--cyan); transition-delay: 300ms, 1100ms; }
+.in .hbars li.ours .hb { box-shadow: 0 0 18px rgba(25, 233, 243, 0.32); }
 .hbars .row span { color: var(--text); font-variant-numeric: tabular-nums; font-weight: 500; }
 .hbars li.ours .row span { color: var(--head); font-weight: 700; }
 .hidden-stat .foot { margin: auto 0 0; padding-top: 16px; border-top: 1px solid var(--line); font-size: 0.86rem; color: var(--muted); }
