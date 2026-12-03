@@ -257,6 +257,85 @@ function initCharts() {
 }
 
 /* ------------------------------------------------------------------ */
+/* Compare slider: a reference on the left, A2O on the right. The      */
+/* range input covers the picture, so mouse, touch and arrow keys work. */
+/* ------------------------------------------------------------------ */
+
+const BEFORE = {
+  lifting: { tag: 'Depth lifting', verdict: 'Incomplete objects, noisy ground', cls: 'verdict--bad', alt: 'Depth-lifting auto-label of the same intersection: vehicles are thin partial shells.' },
+  rendering: { tag: 'Rendering-based', verdict: 'Blurry objects, noisy ground', cls: 'verdict--bad', alt: 'Rendering-based self-supervised result of the same intersection: vehicles are smeared blobs.' },
+  gt: { tag: 'Ground truth', verdict: 'Reference: LiDAR measurement, manual annotation', cls: 'verdict--ref', alt: 'Ground-truth occupancy of the same intersection.' },
+};
+
+function initCompare() {
+  const root = document.getElementById('compare');
+  if (!root) return;
+  const range = root.querySelector('input[type="range"]');
+  const img = document.getElementById('cmp-before');
+  const set = v => root.style.setProperty('--pos', `${v}%`);
+  let touched = false;
+  range.addEventListener('input', () => { touched = true; set(range.value); });
+  ['pointerdown', 'keydown'].forEach(ev => range.addEventListener(ev, () => { touched = true; }));
+
+  const buttons = [...document.querySelectorAll('[data-before]')];
+  buttons.forEach(btn => {
+    new Image().src = `static/images/cmp_${btn.dataset.before}.webp`;
+    btn.addEventListener('click', () => {
+      const b = BEFORE[btn.dataset.before];
+      buttons.forEach(x => x.setAttribute('aria-pressed', x === btn ? 'true' : 'false'));
+      img.src = `static/images/cmp_${btn.dataset.before}.webp`;
+      img.alt = b.alt;
+      document.getElementById('cmp-tag').textContent = b.tag;
+      document.getElementById('cmp-verdict').textContent = b.verdict;
+      document.getElementById('cmp-left').className = `verdict ${b.cls}`;
+    });
+  });
+
+  // one sweep the first time it is seen, to show that the handle moves; any touch cancels it
+  if (window.matchMedia('(prefers-reduced-motion: reduce)').matches || !('IntersectionObserver' in window)) return;
+  const from = 88, to = 50, ms = 1500;
+  set(from); range.value = from;
+  const io = new IntersectionObserver(entries => {
+    if (!entries[0].isIntersecting) return;
+    io.disconnect();
+    const t0 = performance.now() + 350;
+    const step = now => {
+      if (touched) return;
+      const p = Math.max(0, Math.min(1, (now - t0) / ms));
+      const e = p < 0.5 ? 2 * p * p : 1 - Math.pow(-2 * p + 2, 2) / 2;
+      const v = from + (to - from) * e;
+      set(v); range.value = v;
+      if (p < 1) requestAnimationFrame(step);
+    };
+    requestAnimationFrame(step);
+  }, { threshold: 0.45 });
+  io.observe(root);
+}
+
+/* ------------------------------------------------------------------ */
+/* Scene viewer: flip one picture between ground truth, A2O and model  */
+/* ------------------------------------------------------------------ */
+
+const VIEW_CAPTION = {
+  gt: 'Occ3D ground truth, from LiDAR measurement and manual annotation.',
+  a2o: 'A2O label, generated from the six camera images alone.',
+  model: 'Prediction of STCOcc trained only on A2O labels.',
+};
+
+function initViewers() {
+  const viewers = [...document.querySelectorAll('.viewer')];
+  const show = k => viewers.forEach(v => {
+    v.querySelectorAll('.stack img').forEach(i => i.classList.toggle('on', i.dataset.k === k));
+    v.querySelectorAll('.seg button').forEach(b => b.setAttribute('aria-pressed', b.dataset.k === k ? 'true' : 'false'));
+    const cap = v.querySelector('.cap');
+    cap.textContent = '';
+    cap.append(el('b', '', 'Output'), document.createTextNode(VIEW_CAPTION[k]));
+  });
+  viewers.forEach(v => v.querySelectorAll('.seg button').forEach(b => b.addEventListener('click', () => show(b.dataset.k))));
+  if (viewers.length) show('a2o');
+}
+
+/* ------------------------------------------------------------------ */
 /* Reveal: charts and number tables animate once, when first seen      */
 /* ------------------------------------------------------------------ */
 
@@ -496,6 +575,8 @@ function initNav() {
 document.addEventListener('DOMContentLoaded', () => {
   const mark = document.getElementById('wordmark');
   if (mark) drawWordmark(mark, { maxUnit: 30, still: mark.dataset.still === 'true', scale: parseFloat(mark.dataset.scale || '1') });
+  initCompare();
+  initViewers();
   initCharts();
   initReveal();
   initTables();
