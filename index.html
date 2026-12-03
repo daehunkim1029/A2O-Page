@@ -29,6 +29,7 @@
       <li><a href="#method">Method</a></li>
       <li><a href="#results">Results</a></li>
       <li><a href="#qualitative">Scenes</a></li>
+      <li><a href="#scale">Scale</a></li>
       <li><a href="#citation">BibTeX</a></li>
     </ul>
   </div>
@@ -430,6 +431,35 @@
       <div><dt>GaussianFlowOcc</dt><dd>Vehicles are smeared along the camera rays and merged with each other.</dd></div>
       <div><dt>A2O labels</dt><dd>Vehicles are compact and complete, and the ground is thin and continuous.</dd></div>
       <div><dt>Trained model</dt><dd>STCOcc trained on A2O labels inherits both properties.</dd></div>
+    </dl>
+  </div>
+</section>
+
+<!-- ================= Scale ================= -->
+<section class="section" id="scale">
+  <div class="wrap">
+    <div class="head">
+      <h2>From one scene to four city regions</h2>
+      <p class="claim">All 850 nuScenes scenes and 34,149 keyframes, labeled by one pipeline</p>
+    </div>
+
+    <div class="video panel">
+      <video id="v-scale" data-auto controls muted loop playsinline preload="metadata" poster="static/images/poster_scale.jpg" aria-label="Animation that zooms out from one auto-labeled scene to all 850 nuScenes scenes, then stitches the labels into maps of Boston Seaport and three Singapore regions.">
+        <source src="static/videos/scale.mp4" type="video/mp4">
+      </video>
+    </div>
+    <ul class="chapters" data-chapters-for="v-scale" aria-label="Chapters">
+      <li><button type="button" data-t="0">One scene</button></li>
+      <li><button type="button" data-t="5.5">All 850 scenes</button></li>
+      <li><button type="button" data-t="12.6">Boston Seaport, stitched</button></li>
+      <li><button type="button" data-t="20.9">Four regions</button></li>
+    </ul>
+
+    <dl class="regions">
+      <div><dt>Boston Seaport</dt><dd><span><b>467</b> scenes</span><span><b>42.1</b> km</span></dd></div>
+      <div><dt>Singapore One-North</dt><dd><span><b>183</b> scenes</span><span><b>18.1</b> km</span></dd></div>
+      <div><dt>Singapore Queenstown</dt><dd><span><b>115</b> scenes</span><span><b>12.8</b> km</span></dd></div>
+      <div><dt>Singapore Holland Village</dt><dd><span><b>85</b> scenes</span><span><b>11.5</b> km</span></dd></div>
     </dl>
   </div>
 </section>

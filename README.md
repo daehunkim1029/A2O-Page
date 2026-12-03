@@ -39,5 +39,5 @@ index.html
 static/css/style.css
 static/js/main.js        voxel wordmark, compare slider, scene viewer, pipeline tour, charts, video chapters, tabs
 static/images/           figures (WebP), video posters, lab logo
-static/videos/           overview, walkthrough, alignment, flythrough (H.264 MP4)
+static/videos/           overview, walkthrough, alignment, flythrough, scale (H.264 MP4)
 ```

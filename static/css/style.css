@@ -456,6 +456,14 @@ details.more h4 { margin: 20px 0 8px; color: var(--head); font-size: 0.98rem; }
 .look dt { color: var(--head); font-weight: 700; font-size: 0.95rem; }
 .look dd { margin: 4px 0 0; font-size: 0.9rem; line-height: 1.55; }
 
+/* ---------- Scale ---------- */
+
+.regions { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 20px 32px; margin: 28px 0 0; }
+.regions > div { padding-top: 14px; border-top: 1px solid var(--line-strong); }
+.regions dt { color: var(--head); font-weight: 700; font-size: 0.95rem; }
+.regions dd { display: flex; flex-wrap: wrap; gap: 2px 16px; margin: 4px 0 0; color: var(--muted); font-size: 0.9rem; font-variant-numeric: tabular-nums; }
+.regions dd b { color: var(--text); font-weight: 700; }
+
 /* ---------- Citation / footer ---------- */
 
 .bib { position: relative; }
@@ -496,6 +504,7 @@ details.more h4 { margin: 20px 0 8px; color: var(--head); font-size: 0.98rem; }
   .seg button { padding: 4px 10px; font-size: 0.84rem; }
   .compare .knob { width: 40px; height: 40px; margin: -20px 0 0 -20px; }
   .facts, .look { grid-template-columns: 1fr; row-gap: 20px; }
+  .regions { grid-template-columns: repeat(2, minmax(0, 1fr)); }
   .cards--3, .cards--2 { grid-template-columns: 1fr; }
   .stages { grid-template-columns: 1fr; }
   .scene5 { grid-template-columns: repeat(2, minmax(0, 1fr)); }
