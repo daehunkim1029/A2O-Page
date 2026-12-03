@@ -20,6 +20,7 @@
 
   --font: 'Noto Sans KR', 'Noto Sans CJK KR', 'Noto Sans', 'Apple SD Gothic Neo', 'Segoe UI', sans-serif;
   --wide: 1120px;
+  --xl: 1320px;
   --prose: 720px;
   --nav-h: 56px;
   --radius: 10px;
@@ -304,6 +305,8 @@ figcaption { margin-top: 10px; }
 .pipe-toggle { flex: none; min-height: 36px; padding: 4px 14px; font-size: 0.84rem; }
 
 .split { display: grid; grid-template-columns: minmax(0, 1.55fr) minmax(0, 1fr); gap: 32px; align-items: center; }
+.split--even { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 40px; align-items: start; margin-top: 24px; }
+.split--even .lede { margin: 12px 0 0; font-size: 1rem; line-height: 1.65; }
 
 /* ---------- Tables ---------- */
 
@@ -427,14 +430,17 @@ details.more h4 { margin: 20px 0 8px; color: var(--head); font-size: 0.98rem; }
 
 /* ---------- Qualitative ---------- */
 
-.qrow { display: grid; grid-template-columns: 1.17fr 1fr 1fr 1.6fr; gap: 14px; align-items: stretch; margin-top: 14px; }
+/* The gallery section is wider than the text sections, so its pictures get more room. */
+#qualitative .wrap { max-width: var(--xl); }
+#qualitative .note { max-width: 104ch; }
+.qrow { display: grid; grid-template-columns: 1.17fr 1fr 1fr 1.1fr; gap: 14px; align-items: stretch; margin-top: 14px; }
 .qrow img { width: 100%; height: 100%; object-fit: cover; background: #fff; border-radius: 6px; aspect-ratio: 960 / 685; }
 .qrow .ours img { outline: 2px solid var(--cyan); outline-offset: -2px; }
 .qrow .txt { padding: 16px 18px; align-self: stretch; display: flex; flex-direction: column; justify-content: center; }
 .qrow .txt small { color: var(--muted); font-size: 0.8rem; }
 .qrow .txt b { display: block; color: var(--yellow); font-size: 1.02rem; line-height: 1.35; }
 .qrow .txt p { margin: 8px 0 0; font-size: 0.92rem; line-height: 1.55; }
-.qhead { display: grid; grid-template-columns: 1.17fr 1fr 1fr 1.6fr; gap: 14px; text-align: center; color: var(--head); font-weight: 700; font-size: 0.95rem; }
+.qhead { display: grid; grid-template-columns: 1.17fr 1fr 1fr 1.1fr; gap: 14px; text-align: center; color: var(--head); font-weight: 700; font-size: 0.95rem; }
 .qhead .ours { color: var(--cyan); }
 
 .tabs { display: flex; flex-wrap: wrap; gap: 8px; margin: 0 0 16px; }
@@ -444,7 +450,9 @@ details.more h4 { margin: 20px 0 8px; color: var(--head); font-size: 0.98rem; }
 }
 .tabs button:hover { border-color: var(--cyan); color: var(--head); }
 .tabs button[aria-selected="true"] { background: var(--cyan); border-color: var(--cyan); color: #04262a; font-weight: 700; }
-.scene5 { display: grid; grid-template-columns: 1.7fr 1fr 1fr 1fr 1fr; gap: 12px; }
+.scene5 { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 20px 14px; }
+.scene5 .views { grid-column: span 2; }
+.scene5 .look { grid-column: span 2; grid-template-columns: 1fr; gap: 14px; margin: 0; padding-left: 18px; align-self: center; }
 .scene5 figure { text-align: center; }
 .scene5 img { width: 100%; aspect-ratio: 490 / 382; object-fit: cover; background: #fff; border-radius: 6px; }
 .scene5 .views img { aspect-ratio: 833 / 382; }
@@ -491,8 +499,9 @@ details.more h4 { margin: 20px 0 8px; color: var(--head); font-size: 0.98rem; }
   .qrow, .qhead { grid-template-columns: 1.17fr 1fr 1fr; }
   .qrow .txt { grid-column: 1 / -1; }
   .qhead span:last-child { display: none; }
-  .scene5 { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+  .split--even { gap: 24px; }
   .scene5 .views { grid-column: 1 / -1; }
+  .scene5 .look { grid-column: 1 / -1; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 0 24px; padding-left: 0; }
 }
 
 @media (max-width: 680px) {
@@ -508,6 +517,7 @@ details.more h4 { margin: 20px 0 8px; color: var(--head); font-size: 0.98rem; }
   .cards--3, .cards--2 { grid-template-columns: 1fr; }
   .stages { grid-template-columns: 1fr; }
   .scene5 { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .scene5 .look { order: 9; grid-template-columns: 1fr; row-gap: 14px; }
   .chart-plot { height: 200px; }
   .card { padding: 18px 14px 16px; }
   .chart-x span { font-size: 0.64rem; overflow-wrap: normal; }
