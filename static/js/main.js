@@ -3,7 +3,7 @@
 /* Fill these in when the links exist. An empty string keeps the button in its "soon" state. */
 const LINKS = {
   paper: '',  // e.g. 'https://arxiv.org/abs/XXXX.XXXXX'
-  code: '',   // e.g. 'https://github.com/SNU-ADR/A2O'
+  code: '',   // e.g. 'https://github.com/daehunkim1029/A2O'
 };
 
 /* ------------------------------------------------------------------ */
@@ -335,16 +335,34 @@ function initChapters() {
 }
 
 function initAutoVideos() {
-  const vids = document.querySelectorAll('video[data-auto]');
+  // Muted clips start when they scroll into view and stop when they leave it.
+  // A clip the viewer paused by hand stays paused until they press play again.
+  const vids = [...document.querySelectorAll('video[data-auto]')];
   if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
     vids.forEach(v => { v.controls = true; });
     return;
   }
+  const state = new WeakMap();
+  vids.forEach(v => {
+    state.set(v, { visible: false, byScript: false, userPaused: false });
+    v.addEventListener('pause', () => {
+      const st = state.get(v);
+      if (st.byScript) st.byScript = false; else if (st.visible && !v.ended) st.userPaused = true;
+    });
+    v.addEventListener('play', () => { state.get(v).userPaused = false; });
+  });
   const io = new IntersectionObserver(entries => {
     for (const e of entries) {
-      if (e.isIntersecting) e.target.play().catch(() => {}); else e.target.pause();
+      const v = e.target, st = state.get(v);
+      st.visible = e.isIntersecting;
+      if (st.visible) {
+        if (!st.userPaused) v.play().catch(() => {});
+      } else if (!v.paused) {
+        st.byScript = true;
+        v.pause();
+      }
     }
-  }, { threshold: 0.35 });
+  }, { threshold: 0.3 });
   vids.forEach(v => io.observe(v));
 }
 
