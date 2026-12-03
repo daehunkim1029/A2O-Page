@@ -69,42 +69,6 @@
   </div>
 </section>
 
-<!-- ================= Problem ================= -->
-<section class="section" id="problem">
-  <div class="wrap">
-    <div class="head">
-      <h2>Partial observations, incomplete labels</h2>
-      <p class="claim">Occlusion and limited viewpoints leave objects incomplete in camera-only labels</p>
-    </div>
-
-    <div class="compare-wrap">
-      <div class="compare-bar">
-        <span class="ask">Left side shows</span>
-        <div class="seg" role="group" aria-label="What the left side shows">
-          <button type="button" data-before="lifting" aria-pressed="true">Depth lifting</button>
-          <button type="button" data-before="rendering" aria-pressed="false">Rendering-based</button>
-          <button type="button" data-before="gt" aria-pressed="false">Ground truth</button>
-        </div>
-      </div>
-      <div class="compare" id="compare">
-        <img class="after" src="static/images/cmp_a2o.webp" width="1021" height="777" alt="A2O label of an intersection: compact, complete vehicles on a clean ground.">
-        <img class="before" id="cmp-before" src="static/images/cmp_lifting.webp" width="1021" height="777" alt="Depth-lifting auto-label of the same intersection: vehicles are thin partial shells.">
-        <span class="tag tag--l" id="cmp-tag">Depth lifting</span>
-        <span class="tag tag--r">A2O (ours)</span>
-        <input type="range" min="0" max="100" value="50" step="0.1" aria-label="Comparison position. Left of the handle is the selected reference, right of it is A2O.">
-        <div class="divider"><span class="knob"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 7l-5 5 5 5M15 7l5 5-5 5"/></svg></span></div>
-      </div>
-      <div class="verdicts">
-        <div class="verdict verdict--bad" id="cmp-left"><svg viewBox="0 0 20 20" aria-hidden="true"><circle cx="10" cy="10" r="9" fill="currentColor"/><path d="M6.5 6.5l7 7M13.5 6.5l-7 7" stroke="#0b0e13" stroke-width="2" stroke-linecap="round"/></svg><span id="cmp-verdict">Incomplete objects, noisy ground</span></div>
-        <div class="verdict verdict--good"><svg viewBox="0 0 20 20" aria-hidden="true"><circle cx="10" cy="10" r="9" fill="currentColor"/><path d="M5.8 10.4l2.8 2.8 5.6-6" stroke="#0b0e13" stroke-width="2" fill="none" stroke-linecap="round" stroke-linejoin="round"/></svg><span>Complete objects, denoised ground</span></div>
-      </div>
-      <p class="note" style="margin:10px 0 0;text-align:center">The same Occ3D-nuScenes scene. Red ellipses mark the vehicles to watch. Drag the handle, or use the arrow keys.</p>
-    </div>
-
-    <p class="callout panel">Labels with missing geometry teach the model to miss it too.<span class="then">A2O borrows complete shapes from an image-to-3D prior.</span></p>
-  </div>
-</section>
-
 <!-- ================= Task ================= -->
 <section class="section" id="task">
   <div class="wrap">
@@ -194,6 +158,42 @@
       <div><dt>Our setting</dt><dd>Cameras only: no LiDAR, no 3D box labels, and no detector trained on 3D labels.</dd></div>
       <div><dt>Benchmark</dt><dd>Occ3D-nuScenes: 0.4 m voxels, ±40 m range, 17 semantic classes.</dd></div>
     </dl>
+  </div>
+</section>
+
+<!-- ================= Problem ================= -->
+<section class="section" id="problem">
+  <div class="wrap">
+    <div class="head">
+      <h2>Partial observations, incomplete labels</h2>
+      <p class="claim">Occlusion and limited viewpoints leave objects incomplete in camera-only labels</p>
+    </div>
+
+    <div class="compare-wrap">
+      <div class="compare-bar">
+        <span class="ask">Left side shows</span>
+        <div class="seg" role="group" aria-label="What the left side shows">
+          <button type="button" data-before="lifting" aria-pressed="true">Depth lifting</button>
+          <button type="button" data-before="rendering" aria-pressed="false">Rendering-based</button>
+          <button type="button" data-before="gt" aria-pressed="false">Ground truth</button>
+        </div>
+      </div>
+      <div class="compare" id="compare">
+        <img class="after" src="static/images/cmp_a2o.webp" width="1021" height="777" alt="A2O label of an intersection: compact, complete vehicles on a clean ground.">
+        <img class="before" id="cmp-before" src="static/images/cmp_lifting.webp" width="1021" height="777" alt="Depth-lifting auto-label of the same intersection: vehicles are thin partial shells.">
+        <span class="tag tag--l" id="cmp-tag">Depth lifting</span>
+        <span class="tag tag--r">A2O (ours)</span>
+        <input type="range" min="0" max="100" value="50" step="0.1" aria-label="Comparison position. Left of the handle is the selected reference, right of it is A2O.">
+        <div class="divider"><span class="knob"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 7l-5 5 5 5M15 7l5 5-5 5"/></svg></span></div>
+      </div>
+      <div class="verdicts">
+        <div class="verdict verdict--bad" id="cmp-left"><svg viewBox="0 0 20 20" aria-hidden="true"><circle cx="10" cy="10" r="9" fill="currentColor"/><path d="M6.5 6.5l7 7M13.5 6.5l-7 7" stroke="#0b0e13" stroke-width="2" stroke-linecap="round"/></svg><span id="cmp-verdict">Incomplete objects, noisy ground</span></div>
+        <div class="verdict verdict--good"><svg viewBox="0 0 20 20" aria-hidden="true"><circle cx="10" cy="10" r="9" fill="currentColor"/><path d="M5.8 10.4l2.8 2.8 5.6-6" stroke="#0b0e13" stroke-width="2" fill="none" stroke-linecap="round" stroke-linejoin="round"/></svg><span>Complete objects, denoised ground</span></div>
+      </div>
+      <p class="note" style="margin:10px 0 0;text-align:center">The same Occ3D-nuScenes scene. Red ellipses mark the vehicles to watch. Drag the handle, or use the arrow keys.</p>
+    </div>
+
+    <p class="callout panel">Labels with missing geometry teach the model to miss it too.<span class="then">A2O borrows complete shapes from an image-to-3D prior.</span></p>
   </div>
 </section>
 

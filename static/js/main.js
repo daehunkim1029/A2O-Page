@@ -569,7 +569,8 @@ function initNav() {
       if (a) a.setAttribute('aria-current', 'true');
     }
   }, { rootMargin: '-45% 0px -50% 0px' });
-  map.forEach((_, id) => { const s = document.getElementById(id); if (s) io.observe(s); });
+  // Watch every section, so the highlight clears in sections that have no nav link.
+  document.querySelectorAll('main > section[id]').forEach(s => io.observe(s));
 }
 
 document.addEventListener('DOMContentLoaded', () => {
