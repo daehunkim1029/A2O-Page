@@ -1,9 +1,11 @@
 /* A2O project page scripts. No build step, no dependencies. */
 
+document.documentElement.classList.add('js');   // lets the stylesheet hold numbers back until their block is seen
+
 /* Fill these in when the links exist. An empty string keeps the button in its "soon" state. */
 const LINKS = {
   paper: '',  // e.g. 'https://arxiv.org/abs/XXXX.XXXXX'
-  code: '',   // e.g. 'https://github.com/SNU-ADR/A2O'
+  code: '',   // e.g. 'https://github.com/daehunkim1029/A2O'
 };
 
 /* ------------------------------------------------------------------ */
@@ -187,8 +189,10 @@ function renderChart(host, spec) {
   const xs = el('div', 'chart-x');
   xs.setAttribute('aria-hidden', 'true');
 
+  let n = 0;
   const addBar = (col, name, v, ours) => {
     const b = el('div', ours ? 'bar bar--ours' : 'bar');
+    b.style.setProperty('--i', n++);
     b.style.setProperty('--h', `${(v / spec.max) * 100}%`);
     b.dataset.v = v.toFixed(2);
     b.dataset.tip = `${name.replace(/\n/g, ' ')}|${v.toFixed(2)} ${spec.unit}`;
@@ -250,6 +254,58 @@ function initCharts() {
   });
   document.addEventListener('focusout', hide);
   window.addEventListener('scroll', hide, { passive: true });
+}
+
+/* ------------------------------------------------------------------ */
+/* Reveal: charts and number tables animate once, when first seen      */
+/* ------------------------------------------------------------------ */
+
+function countUp(node, ms) {
+  const to = parseFloat(node.dataset.count);
+  const from = parseFloat(node.dataset.from || '0');
+  const prefix = node.dataset.prefix || '';
+  const t0 = performance.now();
+  const step = now => {
+    const p = Math.max(0, Math.min(1, (now - t0) / ms));
+    const e = 1 - Math.pow(1 - p, 3);
+    node.textContent = prefix + (from + (to - from) * e).toFixed(2);
+    if (p < 1) requestAnimationFrame(step);
+  };
+  requestAnimationFrame(step);
+}
+
+function initReveal() {
+  const blocks = [...document.querySelectorAll('[data-reveal]')];
+  const reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  if (reduce || !('IntersectionObserver' in window)) {
+    blocks.forEach(b => b.classList.add('in'));
+    return;
+  }
+  const io = new IntersectionObserver(entries => {
+    for (const e of entries) {
+      if (!e.isIntersecting) continue;
+      io.unobserve(e.target);
+      e.target.classList.add('in');
+      e.target.querySelectorAll('[data-count]').forEach(n => countUp(n, 1300));
+    }
+  }, { threshold: 0.3 });
+  blocks.forEach(b => io.observe(b));
+}
+
+function initTables() {
+  // row order for the staggered entrance, and a column highlight that follows the pointer
+  document.querySelectorAll('.tbl--dense').forEach(table => {
+    [...table.tBodies[0].rows].forEach((r, i) => r.style.setProperty('--r', i));
+    const mark = idx => {
+      table.querySelectorAll('.hl-col').forEach(c => c.classList.remove('hl-col'));
+      if (idx > 0) [...table.rows].forEach(r => { if (r.cells[idx]) r.cells[idx].classList.add('hl-col'); });
+    };
+    table.addEventListener('pointerover', e => {
+      const cell = e.target.closest('td, th');
+      if (cell) mark(cell.cellIndex);
+    });
+    table.addEventListener('pointerleave', () => mark(-1));
+  });
 }
 
 /* ------------------------------------------------------------------ */
@@ -335,16 +391,34 @@ function initChapters() {
 }
 
 function initAutoVideos() {
-  const vids = document.querySelectorAll('video[data-auto]');
+  // Muted clips start when they scroll into view and stop when they leave it.
+  // A clip the viewer paused by hand stays paused until they press play again.
+  const vids = [...document.querySelectorAll('video[data-auto]')];
   if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
     vids.forEach(v => { v.controls = true; });
     return;
   }
+  const state = new WeakMap();
+  vids.forEach(v => {
+    state.set(v, { visible: false, byScript: false, userPaused: false });
+    v.addEventListener('pause', () => {
+      const st = state.get(v);
+      if (st.byScript) st.byScript = false; else if (st.visible && !v.ended) st.userPaused = true;
+    });
+    v.addEventListener('play', () => { state.get(v).userPaused = false; });
+  });
   const io = new IntersectionObserver(entries => {
     for (const e of entries) {
-      if (e.isIntersecting) e.target.play().catch(() => {}); else e.target.pause();
+      const v = e.target, st = state.get(v);
+      st.visible = e.isIntersecting;
+      if (st.visible) {
+        if (!st.userPaused) v.play().catch(() => {});
+      } else if (!v.paused) {
+        st.byScript = true;
+        v.pause();
+      }
     }
-  }, { threshold: 0.35 });
+  }, { threshold: 0.3 });
   vids.forEach(v => io.observe(v));
 }
 
@@ -423,6 +497,8 @@ document.addEventListener('DOMContentLoaded', () => {
   const mark = document.getElementById('wordmark');
   if (mark) drawWordmark(mark, { maxUnit: 30, still: mark.dataset.still === 'true', scale: parseFloat(mark.dataset.scale || '1') });
   initCharts();
+  initReveal();
+  initTables();
   initPipeline();
   initChapters();
   initAutoVideos();
